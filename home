@@ -1,0 +1,137 @@
+
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Phone, 
+  Target, 
+  Bot, 
+  Database, 
+  Calendar,
+  TrendingUp,
+  MapPin,
+  Headphones,
+  Brain,
+  Handshake,
+  ArrowRight,
+  CheckCircle,
+  Zap,
+  Repeat,
+  Star
+} from 'lucide-react';
+
+import HeroSection from '../components/home/HeroSection';
+import FeatureGrid from '../components/home/FeatureGrid';
+import ServiceTiers from '../components/home/ServiceTiers';
+import TravelIncentiveSection from '../components/home/TravelIncentiveSection';
+import ReEngageSection from '../components/home/ReEngageSection';
+import ROICalculator from '../components/home/ROICalculator';
+import HowItWorks from '../components/home/HowItWorks';
+import TestimonialsSlider from '../components/home/TestimonialsSlider';
+import Footer from '../components/home/Footer';
+
+export default function Home() {
+  const [activeSection, setActiveSection] = useState('hero');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = ['hero', 'features', 'pricing', 'vacations', 'reengage', 'calculator', 'how-it-works', 'testimonials'];
+      const scrollPosition = window.scrollY + 100;
+
+      sections.forEach(section => {
+        const element = document.getElementById(section);
+        if (element) {
+          const offsetTop = element.offsetTop;
+          const offsetHeight = element.offsetHeight;
+          
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(section);
+          }
+        }
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    // This handles scrolling to a section specified in the URL hash (e.g., #pricing)
+    if (window.location.hash) {
+      const id = window.location.hash.substring(1);
+      // A small timeout ensures the page has rendered before we try to scroll
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+    }
+  }, []); // Run only once when the component mounts
+
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white overflow-x-hidden">
+      <style>
+        {`
+          @import url('https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap');
+          .font-ink {
+            font-family: 'Homemade Apple', cursive;
+            font-weight: normal;
+            font-size: 1.1em;
+            line-height: 0.8;
+            display: inline-block;
+            position: relative;
+            top: 0.1em;
+          }
+        `}
+      </style>
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 bg-white border-b-4 border-black z-50 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/5957065bd_74f0f4c2-333b-4cc8-9a8d-a19eb52d3255.png" alt="Fresh Daily Leads Logo" className="h-10 bg-white" />
+            <div className="hidden md:flex gap-6">
+              {[
+                { id: 'pricing', label: 'PRICING' },
+                { id: 'vacations', label: 'VACATIONS' },
+                { id: 'reengage', label: 'RE-ENGAGE' },
+                { id: 'calculator', label: 'ROI CALC' },
+                { id: 'testimonials', label: 'PROOF' }
+              ].map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`font-bold text-sm px-4 py-2 border-2 border-black transition-all hover:bg-[#37ca37] hover:text-white ${
+                    activeSection === item.id ? 'bg-[#37ca37] text-white' : 'bg-white text-black'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="pt-20">
+        <HeroSection onGetLeads={() => scrollToSection('pricing')} />
+        <FeatureGrid />
+        <ServiceTiers />
+        <ReEngageSection />
+        <TravelIncentiveSection />
+        <ROICalculator />
+        <HowItWorks />
+        <TestimonialsSlider />
+        <Footer />
+      </div>
+    </div>
+  );
+}
